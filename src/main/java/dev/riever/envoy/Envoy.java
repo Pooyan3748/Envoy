@@ -2,16 +2,13 @@ package dev.riever.envoy;
 
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.Subscribe;
-import com.velocitypowered.api.event.player.ServerLoginPluginMessageEvent;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import com.velocitypowered.api.proxy.ServerConnection;
 import dev.riever.envoy.config.EnvoyConfig;
 import dev.riever.envoy.config.EnvoyConfigManager;
 import dev.riever.envoy.config.PlayerInfoForwarding;
-import dev.riever.envoy.handler.EnvoyModernHandler;
 import dev.riever.envoy.inject.VelocityInjector;
 import dev.riever.envoy.velocity.PlayerDataForwarding;
 import dev.riever.envoy.velocity.VelocitySupport;
@@ -36,7 +33,6 @@ public class Envoy {
 
     private final Map<String, PlayerInfoForwarding> serverConfig;
     private PlayerInfoForwarding defaultForwardingMode = PlayerInfoForwarding.NONE;
-    private EnvoyModernHandler handler;
 
     @Inject
     public Envoy(ProxyServer server, Logger logger, @DataDirectory Path dataDirectory) {
@@ -68,25 +64,7 @@ public class Envoy {
         for (EnvoyConfig.Server server : config.servers()) {
             this.serverConfig.put(server.name(), server.forwardingMode());
         }
-        handler = new EnvoyModernHandler(this.server, this.logger);
         VelocityInjector injector = new VelocityInjector(this.server, this.logger, Map.copyOf(this.serverConfig), this.defaultForwardingMode);
         injector.inject();
-    }
-
-    @Subscribe
-    public void onModernForwardRequest(ServerLoginPluginMessageEvent event) {
-        ServerConnection connection = event.getConnection();
-        String serverName = connection.getServerInfo().getName();
-        String identifier = event.getIdentifier().getId();
-        PlayerInfoForwarding mode = serverConfig.getOrDefault(serverName, this.defaultForwardingMode);
-        if (mode == PlayerInfoForwarding.MODERN && identifier.equals(PlayerDataForwarding.INFO_CHANNEL)) {
-            try {
-                byte[] payload = handler.handle(connection, event.getContents());
-                event.setResult(ServerLoginPluginMessageEvent.ResponseResult.reply(payload));
-                handler.setInfoForwarded(connection);
-            } catch (Exception e) {
-                logger.error("Error handling modern forward request: ", e);
-            }
-        }
     }
 }

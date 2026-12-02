@@ -46,6 +46,20 @@ public final class ReflectionUtils {
         }
     }
 
+    public static Object newInstance(Class<?> clazz, Object... args) {
+        try {
+            for (java.lang.reflect.Constructor<?> ctor : clazz.getDeclaredConstructors()) {
+                if (ctor.getParameterCount() == args.length) {
+                    ctor.setAccessible(true);
+                    return ctor.newInstance(args);
+                }
+            }
+            throw new IllegalStateException("no matching constructor for " + clazz.getName());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("constructor " + clazz.getName() + " failed", e);
+        }
+    }
+
     public static Object invoke(MethodHandle handle, Object... args) {
         try {
             return (Object) handle.invokeExact(args);

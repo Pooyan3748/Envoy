@@ -4,6 +4,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import dev.riever.envoy.config.PlayerInfoForwarding;
 import dev.riever.envoy.handler.EnvoyLegacyHandler;
 import dev.riever.envoy.handler.EnvoyModernChecker;
+import dev.riever.envoy.handler.EnvoyModernForwardHandler;
 import dev.riever.envoy.velocity.Connections;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
@@ -63,6 +64,11 @@ public class EnvoyChannelInitializer extends ChannelInitializer<Channel> {
                 Connections.MINECRAFT_DECODER,
                 "envoy-modern-checker",
                 new EnvoyModernChecker(this.serverConfig, this.defaultMode)
+        );
+        channel.pipeline().addAfter(
+                Connections.MINECRAFT_DECODER,
+                "envoy-modern-forward",
+                new EnvoyModernForwardHandler(this.proxy, this.serverConfig, this.defaultMode, this.logger)
         );
     }
 }

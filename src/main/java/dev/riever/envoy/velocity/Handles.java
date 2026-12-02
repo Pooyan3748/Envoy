@@ -50,6 +50,11 @@ final class Handles {
     static final Class<?> LOGIN_SESSION_HANDLER = load("connection.backend.LoginSessionHandler");
     static final MethodHandle LOGIN_RESULT_FUTURE =
             ReflectionUtils.fieldGetter(LOGIN_SESSION_HANDLER, "resultFuture");
+
+    static final Class<?> LOGIN_PLUGIN_MESSAGE_PACKET = load("protocol.packet.LoginPluginMessagePacket");
+    static final MethodHandle LPM_GET_ID = getter(LOGIN_PLUGIN_MESSAGE_PACKET, "getId");
+    static final MethodHandle LPM_GET_CHANNEL = getter(LOGIN_PLUGIN_MESSAGE_PACKET, "getChannel");
+    static final Class<?> LOGIN_PLUGIN_RESPONSE_PACKET = load("protocol.packet.LoginPluginResponsePacket");
     static final MethodHandle FOR_DISCONNECT = ReflectionUtils.method(load("connection.util.ConnectionRequestResults"),
             "forDisconnect", Component.class, RegisteredServer.class);
 
